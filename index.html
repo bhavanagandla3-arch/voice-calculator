@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Voice Based Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        #result {
+            font-size: 20px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        #history {
+            margin-top: 15px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        .examples {
+            background: #e8f0fe;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎤 Voice Based Calculator</h1>
+
+<button onclick="startListening()">🎙️ Speak</button>
+
+<p><b>Speak like:</b> <br>
+"Add 5 and 3", "Subtract 10 from 4",  
+"Multiply 6 and 2", "Divide 8 by 2",  
+"Power 2 to 3", "Square root of 16"</p>
+
+<div id="result">Result: --</div>
+
+<div id="history">
+    <h3>🕒 Operation History</h3>
+    <ul id="historyList"></ul>
+</div>
+
+<div class="examples">
+    <h3>📘 Examples</h3>
+    <ul>
+        <li>Addition: <b>Add 5 and 3</b> → 8</li>
+        <li>Subtraction: <b>Subtract 4 from 10</b> → 6</li>
+        <li>Multiplication: <b>Multiply 6 and 2</b> → 12</li>
+        <li>Division: <b>Divide 8 by 2</b> → 4</li>
+        <li>Exponent: <b>Power 2 to 3</b> → 8</li>
+        <li>Square Root: <b>Square root of 16</b> → 4</li>
+    </ul>
+</div>
+
+<script>
+    const resultDiv = document.getElementById("result");
+    const historyList = document.getElementById("historyList");
+
+    function startListening() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            alert("Speech Recognition not supported in this browser");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.start();
+
+        recognition.onresult = function (event) {
+            const speech = event.results[0][0].transcript.toLowerCase();
+            calculateFromSpeech(speech);
+        };
+    }
+
+    function calculateFromSpeech(text) {
+        let result;
+        let operationText = "";
+
+        const numbers = text.match(/\d+/g)?.map(Number);
+
+        try {
+            if (text.includes("add")) {
+                result = numbers[0] + numbers[1];
+                operationText = `${numbers[0]} + ${numbers[1]} = ${result}`;
+            }
+            else if (text.includes("subtract")) {
+                result = numbers[0] - numbers[1];
+                operationText = `${numbers[0]} - ${numbers[1]} = ${result}`;
+            }
+            else if (text.includes("multiply")) {
+                result = numbers[0] * numbers[1];
+                operationText = `${numbers[0]} × ${numbers[1]} = ${result}`;
+            }
+            else if (text.includes("divide")) {
+                result = numbers[0] / numbers[1];
+                operationText = `${numbers[0]} ÷ ${numbers[1]} = ${result}`;
+            }
+            else if (text.includes("power")) {
+                result = Math.pow(numbers[0], numbers[1]);
+                operationText = `${numbers[0]} ^ ${numbers[1]} = ${result}`;
+            }
+            else if (text.includes("square root")) {
+                result = Math.sqrt(numbers[0]);
+                operationText = `√${numbers[0]} = ${result}`;
+            }
+            else {
+                alert("Operation not recognized");
+                return;
+            }
+
+            resultDiv.innerText = "Result: " + result;
+            addToHistory(operationText);
+
+        } catch {
+            alert("Please speak a valid calculation");
+        }
+    }
+
+    function addToHistory(text) {
+        const li = document.createElement("li");
+        li.innerText = text;
+        historyList.prepend(li);
+    }
+</script>
+
+</body>
+</html>
+S
